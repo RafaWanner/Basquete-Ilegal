@@ -1,0 +1,183 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/power_up_hud.gd" id="1_power_up_hud_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.08, 0.1, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.92, 0.14, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_build_panel"]
+bg_color = Color(0.06, 0.08, 0.12, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.72, 0.95, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PowerUpHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_power_up_hud_script")
+
+[node name="PowerUpNameLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 34.0
+offset_right = 280.0
+offset_bottom = 94.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 0.95)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 38
+text = "SPEED BOOST"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DurationBar" type="ProgressBar" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -54.0
+offset_right = 170.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="BuildPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -338.0
+offset_top = -146.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_build_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="BuildPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BuildPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="BuildPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="BuildModeLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "[E] BUILD: OFF"
+
+[node name="RemainingBuildsLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 14
+text = "LEFT: 3 / 3"
+horizontal_alignment = 2
+
+[node name="OptionsRow" type="HBoxContainer" parent="BuildPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="WallSlot" type="PanelContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/WallSlot"]
+layout_mode = 2
+alignment = 1
+
+[node name="KeyLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/WallSlot/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "[1]"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/WallSlot/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "WALL"
+horizontal_alignment = 1
+
+[node name="RampSlot" type="PanelContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/RampSlot"]
+layout_mode = 2
+alignment = 1
+
+[node name="KeyLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/RampSlot/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "[2]"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/RampSlot/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "RAMP"
+horizontal_alignment = 1
+
+[node name="PyramidSlot" type="PanelContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/PyramidSlot"]
+layout_mode = 2
+alignment = 1
+
+[node name="KeyLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/PyramidSlot/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "[3]"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="BuildPanel/MarginContainer/VBoxContainer/OptionsRow/PyramidSlot/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "PYRAMID"
+horizontal_alignment = 1

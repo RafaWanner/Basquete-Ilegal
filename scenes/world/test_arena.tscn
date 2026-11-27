@@ -1,7 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ball/basketball.tscn" id="2_basketball_scene"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/power_up_box.tscn" id="3_power_up_box_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/power_up_hud.tscn" id="4_power_up_hud_scene"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.32, 0.56, 0.85, 1)
@@ -17,6 +19,10 @@ background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
 tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.15
+glow_hdr_threshold = 1.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.34, 0.37, 0.4, 1)
@@ -107,12 +113,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 5)
 [node name="Basketball" parent="." instance=ExtResource("2_basketball_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.5)
 
+[node name="PowerUps" type="Node3D" parent="."]
+
+[node name="PowerUpBoxNear" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2)
+
+[node name="PowerUpBoxNearRight" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+
+[node name="PowerUpBoxRamp" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="PowerUpBoxHigh" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -12)
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="ControlsLabel" type="Label" parent="HUD"]
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 820.0
-offset_bottom = 68.0
+offset_right = 900.0
+offset_bottom = 92.0
 text = "WASD / Arrows: Move  |  Shift: Sprint  |  Space: Jump  |  Mouse: Look
-RMB: Hold Ball (Lock Movement)  |  Hold LMB: Aim & Charge Throw  |  Esc: Toggle Cursor"
+RMB: Hold Ball  |  Hold LMB: Arc Throw  |  Shift + LMB: Direct Throw  |  Esc: Cursor
+While Holding Ball: Tap WASD / Space for Flash Step (max 3)"
+
+[node name="PowerUpHUD" parent="." instance=ExtResource("4_power_up_hud_scene")]

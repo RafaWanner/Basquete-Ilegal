@@ -8,11 +8,16 @@ extends RigidBody3D
 @onready var pickup_area: Area3D = $PickupArea
 
 var is_held: bool = false
+var _can_break_structure: bool = false
+var _last_thrower: Node = null
 var _pickup_cooldown: float = 0.0
 
 
 func _ready() -> void:
 	continuous_cd = true
+	contact_monitor = true
+	max_contacts_reported = 4
+	body_entered.connect(_on_body_entered)
 	pickup_area.body_entered.connect(_on_pickup_area_body_entered)
 
 
@@ -31,6 +36,8 @@ func _physics_process(delta: float) -> void:
 
 func on_picked_up() -> void:
 	is_held = true
+	_can_break_structure = false
+	_last_thrower = null
 	_pickup_cooldown = 0.0
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -40,8 +47,10 @@ func on_picked_up() -> void:
 	pickup_area.set_deferred("monitoring", false)
 
 
-func on_thrown(start_position: Vector3, launch_velocity: Vector3, launch_spin: Vector3) -> void:
+func on_thrown(start_position: Vector3, launch_velocity: Vector3, launch_spin: Vector3, thrower: Node = null) -> void:
 	is_held = false
+	_can_break_structure = true
+	_last_thrower = thrower
 	_pickup_cooldown = pickup_cooldown_duration
 	global_position = start_position
 	collision_shape.disabled = false
@@ -49,6 +58,17 @@ func on_thrown(start_position: Vector3, launch_velocity: Vector3, launch_spin: V
 	linear_velocity = launch_velocity
 	angular_velocity = launch_spin
 	pickup_area.monitoring = true
+
+
+func _on_body_entered(body: Node) -> void:
+	if is_held or not _can_break_structure:
+		return
+	if body == _last_thrower and _pickup_cooldown > 0.0:
+		return
+
+	_can_break_structure = false
+	if body.has_method("destroy_on_ball_impact"):
+		body.destroy_on_ball_impact()
 
 
 func _on_pickup_area_body_entered(body: Node3D) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PowerUpData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_data.gd" id="1_power_up_data_script"]
+
+[resource]
+script = ExtResource("1_power_up_data_script")
+id = &"quick_build"
+display_name = "Quick Build"
+type = 1
+duration = 20.0
+speed_multiplier = 1.0
+max_builds = 3
+structure_lifetime = 12.0
+aura_color = Color(0.22, 0.72, 1, 1)

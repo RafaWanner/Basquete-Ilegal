@@ -1,7 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player_script"]
 [ext_resource type="Script" path="res://scripts/player/trajectory_arc.gd" id="2_trajectory_arc_script"]
+[ext_resource type="Shader" path="res://shaders/super_saiyan_aura.gdshader" id="3_aura_shader"]
+[ext_resource type="Script" path="res://scripts/building/build_controller.gd" id="4_build_controller_script"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -36,7 +38,52 @@ height = 0.22
 [sub_resource type="SphereShape3D" id="SphereShape3D_camera"]
 radius = 0.2
 
-[node name="Player" type="CharacterBody3D"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aura"]
+render_priority = 0
+shader = ExtResource("3_aura_shader")
+shader_parameter/aura_color = Color(1, 0.84, 0.14, 1)
+shader_parameter/core_color = Color(1, 0.98, 0.72, 1)
+shader_parameter/flame_speed = 4.2
+shader_parameter/flame_displacement = 0.09
+shader_parameter/fresnel_power = 2.1
+shader_parameter/emission_strength = 2.6
+shader_parameter/alpha_strength = 0.85
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_aura"]
+material = SubResource("ShaderMaterial_aura")
+radius = 0.65
+height = 2.2
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_aura"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.6
+emission_ring_radius = 0.55
+emission_ring_inner_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 18.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.2
+gravity = Vector3(0, 3, 0)
+scale_min = 0.5
+scale_max = 1.1
+color = Color(1, 0.9, 0.25, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aura_particle"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1.8, 1.5, 0.35, 0.85)
+billboard_mode = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_aura_particle"]
+material = SubResource("StandardMaterial3D_aura_particle")
+size = Vector2(0.12, 0.42)
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1_player_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -61,6 +108,28 @@ mesh = SubResource("SphereMesh_hand")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.92, -0.05)
 mesh = SubResource("SphereMesh_hand")
 
+[node name="PowerUpAura" type="Node3D" parent="."]
+visible = false
+
+[node name="AuraShell" type="MeshInstance3D" parent="PowerUpAura"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_aura")
+
+[node name="AuraParticles" type="GPUParticles3D" parent="PowerUpAura"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+emitting = false
+amount = 42
+lifetime = 0.75
+process_material = SubResource("ParticleProcessMaterial_aura")
+draw_pass_1 = SubResource("QuadMesh_aura_particle")
+
+[node name="AuraLight" type="OmniLight3D" parent="PowerUpAura"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+light_color = Color(1, 0.86, 0.25, 1)
+light_energy = 2.2
+omni_range = 5.0
+
 [node name="CameraPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 
@@ -75,3 +144,6 @@ current = true
 
 [node name="TrajectoryArc" type="MeshInstance3D" parent="."]
 script = ExtResource("2_trajectory_arc_script")
+
+[node name="BuildController" type="Node3D" parent="."]
+script = ExtResource("4_build_controller_script")
