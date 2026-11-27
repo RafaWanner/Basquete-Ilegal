@@ -1,0 +1,228 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/court/basketball_hoop.gd" id="1_hoop_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pole"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.55
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+material = SubResource("StandardMaterial3D_pole")
+top_radius = 0.22
+bottom_radius = 0.26
+height = 5.4
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pole"]
+height = 5.4
+radius = 0.26
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+material = SubResource("StandardMaterial3D_pole")
+size = Vector3(0.32, 0.32, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backboard"]
+transparency = 1
+albedo_color = Color(0.86, 0.92, 0.98, 0.45)
+roughness = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_backboard"]
+material = SubResource("StandardMaterial3D_backboard")
+size = Vector3(4.2, 2.6, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_backboard"]
+size = Vector3(4.2, 2.6, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board_border"]
+albedo_color = Color(0.96, 0.97, 1, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_h"]
+material = SubResource("StandardMaterial3D_board_border")
+size = Vector3(4.32, 0.14, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_v"]
+material = SubResource("StandardMaterial3D_board_border")
+size = Vector3(0.14, 2.72, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rim"]
+albedo_color = Color(0.95, 0.28, 0.08, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_shooter_h"]
+material = SubResource("StandardMaterial3D_rim")
+size = Vector3(1.5, 0.1, 0.21)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shooter_v"]
+material = SubResource("StandardMaterial3D_rim")
+size = Vector3(0.1, 1.1, 0.21)
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+material = SubResource("StandardMaterial3D_rim")
+inner_radius = 0.85
+outer_radius = 0.96
+rings = 32
+ring_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_net"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.96, 0.96, 0.98, 0.58)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_net"]
+material = SubResource("StandardMaterial3D_net")
+top_radius = 0.88
+bottom_radius = 0.62
+height = 1.05
+radial_segments = 24
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_top_gate"]
+height = 0.38
+radius = 0.82
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_score_gate"]
+height = 0.55
+radius = 0.78
+
+[sub_resource type="Gradient" id="Gradient_confetti"]
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1)
+colors = PackedColorArray(1, 0.2, 0.25, 1, 1, 0.86, 0.15, 1, 0.2, 0.95, 0.4, 1, 0.2, 0.78, 1, 1, 0.82, 0.3, 1, 1, 1, 0.35, 0.72, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_confetti"]
+gradient = SubResource("Gradient_confetti")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_confetti"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.25
+emission_ring_radius = 0.7
+emission_ring_inner_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 55.0
+initial_velocity_min = 4.5
+initial_velocity_max = 9.5
+angular_velocity_min = -320.0
+angular_velocity_max = 320.0
+gravity = Vector3(0, -6.5, 0)
+damping_min = 1.2
+damping_max = 2.4
+scale_min = 0.75
+scale_max = 1.35
+color_initial_ramp = SubResource("GradientTexture1D_confetti")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_confetti"]
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_confetti"]
+material = SubResource("StandardMaterial3D_confetti")
+size = Vector2(0.16, 0.24)
+
+[node name="BasketballHoop" type="Node3D"]
+script = ExtResource("1_hoop_script")
+
+[node name="SupportBody" type="StaticBody3D" parent="."]
+
+[node name="PoleMesh" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -2.55)
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="PoleCollision" type="CollisionShape3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -2.55)
+shape = SubResource("CylinderShape3D_pole")
+
+[node name="ArmMesh" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, -1.78)
+mesh = SubResource("BoxMesh_arm")
+
+[node name="BackboardMesh" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -1.08)
+mesh = SubResource("BoxMesh_backboard")
+
+[node name="BackboardCollision" type="CollisionShape3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -1.08)
+shape = SubResource("BoxShape3D_backboard")
+
+[node name="BorderTop" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.35, -1.08)
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="BorderBottom" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, -1.08)
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="BorderLeft" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 5.05, -1.08)
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="BorderRight" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 5.05, -1.08)
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="ShooterTop" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, -1.06)
+mesh = SubResource("BoxMesh_shooter_h")
+
+[node name="ShooterBottom" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -1.06)
+mesh = SubResource("BoxMesh_shooter_h")
+
+[node name="ShooterLeft" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 4.8, -1.06)
+mesh = SubResource("BoxMesh_shooter_v")
+
+[node name="ShooterRight" type="MeshInstance3D" parent="SupportBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 4.8, -1.06)
+mesh = SubResource("BoxMesh_shooter_v")
+
+[node name="RimBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+
+[node name="RimMesh" type="MeshInstance3D" parent="RimBody"]
+mesh = SubResource("TorusMesh_rim")
+
+[node name="NetMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.66, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_net")
+
+[node name="TopEntryArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TopEntryArea"]
+shape = SubResource("CylinderShape3D_top_gate")
+
+[node name="ScoreArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ScoreArea"]
+shape = SubResource("CylinderShape3D_score_gate")
+
+[node name="ConfettiParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 0)
+emitting = false
+amount = 96
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.92
+process_material = SubResource("ParticleProcessMaterial_confetti")
+draw_pass_1 = SubResource("QuadMesh_confetti")
+
+[node name="ScorePopupLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.45, 0.35)
+billboard = 1
+pixel_size = 0.015
+shaded = false
+modulate = Color(1, 0.9, 0.25, 1)
+text = "+2"
+font_size = 96
+outline_size = 10

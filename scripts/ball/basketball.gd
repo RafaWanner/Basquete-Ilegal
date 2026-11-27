@@ -8,6 +8,7 @@ extends RigidBody3D
 @onready var pickup_area: Area3D = $PickupArea
 
 var is_held: bool = false
+var last_throw_origin: Vector3 = Vector3.ZERO
 var _can_break_structure: bool = false
 var _last_thrower: Node = null
 var _pickup_cooldown: float = 0.0
@@ -47,10 +48,17 @@ func on_picked_up() -> void:
 	pickup_area.set_deferred("monitoring", false)
 
 
-func on_thrown(start_position: Vector3, launch_velocity: Vector3, launch_spin: Vector3, thrower: Node = null) -> void:
+func on_thrown(
+	start_position: Vector3,
+	launch_velocity: Vector3,
+	launch_spin: Vector3,
+	thrower: Node = null,
+	throw_origin: Vector3 = Vector3.INF
+) -> void:
 	is_held = false
 	_can_break_structure = true
 	_last_thrower = thrower
+	last_throw_origin = start_position if throw_origin == Vector3.INF else throw_origin
 	_pickup_cooldown = pickup_cooldown_duration
 	global_position = start_position
 	collision_shape.disabled = false

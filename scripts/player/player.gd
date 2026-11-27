@@ -284,7 +284,7 @@ func _release_throw() -> void:
 	_cancel_flash_step()
 	trajectory_arc.clear_trajectory()
 
-	ball_to_throw.on_thrown(release_position, launch_velocity, launch_spin, self)
+	ball_to_throw.on_thrown(release_position, launch_velocity, launch_spin, self, global_position)
 
 
 func _toggle_mouse_capture() -> void:

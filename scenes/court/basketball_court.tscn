@@ -1,0 +1,67 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/court/basketball_court.gd" id="1_court_script"]
+[ext_resource type="PackedScene" path="res://scenes/court/basketball_hoop.tscn" id="2_hoop_scene"]
+[ext_resource type="PackedScene" path="res://scenes/court/scoreboard.tscn" id="3_scoreboard_scene"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_apron"]
+albedo_color = Color(0.22, 0.25, 0.3, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.76, 0.56, 0.34, 1)
+roughness = 0.52
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_wood"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector2(22, 36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paint_north"]
+albedo_color = Color(0.18, 0.42, 0.72, 1)
+roughness = 0.6
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_paint_north"]
+material = SubResource("StandardMaterial3D_paint_north")
+size = Vector2(6.4, 6.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paint_south"]
+albedo_color = Color(0.76, 0.22, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_paint_south"]
+material = SubResource("StandardMaterial3D_paint_south")
+size = Vector2(6.4, 6.2)
+
+[node name="BasketballCourt" type="Node3D"]
+script = ExtResource("1_court_script")
+
+[node name="CourtFloor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(38, 1, 46)
+material = SubResource("StandardMaterial3D_apron")
+
+[node name="HardwoodDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("PlaneMesh_wood")
+
+[node name="NorthPaint" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, -14.9)
+mesh = SubResource("PlaneMesh_paint_north")
+
+[node name="SouthPaint" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 14.9)
+mesh = SubResource("PlaneMesh_paint_south")
+
+[node name="CourtMarkings" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="NorthHoop" parent="." instance=ExtResource("2_hoop_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.2)
+
+[node name="SouthHoop" parent="." instance=ExtResource("2_hoop_scene")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 15.2)
+hoop_side = 1
+
+[node name="Scoreboard" parent="." instance=ExtResource("3_scoreboard_scene")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 15.2, 0, 0)

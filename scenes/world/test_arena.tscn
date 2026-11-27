@@ -1,9 +1,10 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ball/basketball.tscn" id="2_basketball_scene"]
 [ext_resource type="PackedScene" path="res://scenes/powerups/power_up_box.tscn" id="3_power_up_box_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/power_up_hud.tscn" id="4_power_up_hud_scene"]
+[ext_resource type="PackedScene" path="res://scenes/court/basketball_court.tscn" id="5_basketball_court_scene"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.32, 0.56, 0.85, 1)
@@ -112,6 +113,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 5)
 
 [node name="Basketball" parent="." instance=ExtResource("2_basketball_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.5)
+
+[node name="CourtBasketball" parent="." instance=ExtResource("2_basketball_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 1, 0)
+
+[node name="BasketballCourt" parent="." instance=ExtResource("5_basketball_court_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 0)
 
 [node name="PowerUps" type="Node3D" parent="."]
 
