@@ -11,6 +11,9 @@ signal build_state_changed(
 	remaining_builds: int,
 	max_builds: int
 )
+signal weapon_state_changed(has_weapon: bool, ammo_remaining: int)
+
+const SCENE_PATH: String = "res://scenes/player/player.tscn"
 
 enum BallState {
 	NONE,
@@ -76,10 +79,18 @@ enum BallState {
 @export var after_image_lifetime: float = 0.22
 @export var after_image_tint: Color = Color(0.55, 0.78, 1.0, 0.26)
 
+@export_group("Weapon & Respawn")
+@export var gun_range: float = 85.0
+@export var gun_ball_launch_speed: float = 32.0
+@export var gun_target_assist_radius: float = 0.28
+@export var respawn_delay: float = 1.8
+
 @onready var visual_root: Node3D = $VisualRoot
 @onready var body_mesh: MeshInstance3D = $VisualRoot/BodyMesh
 @onready var visor_mesh: MeshInstance3D = $VisualRoot/VisorMesh
 @onready var left_hand: MeshInstance3D = $VisualRoot/LeftHand
+@onready var pistol_visual: Node3D = $VisualRoot/LeftHand/PistolVisual
+@onready var pistol_muzzle: Marker3D = $VisualRoot/LeftHand/PistolVisual/MuzzlePoint
 @onready var right_hand: MeshInstance3D = $VisualRoot/RightHand
 @onready var power_up_aura: Node3D = $PowerUpAura
 @onready var aura_shell: MeshInstance3D = $PowerUpAura/AuraShell
@@ -92,6 +103,7 @@ enum BallState {
 @onready var build_controller: BuildController = $BuildController
 
 const REST_LEFT_HAND_POS: Vector3 = Vector3(-0.52, 0.92, -0.05)
+const PISTOL_LEFT_HAND_POS: Vector3 = Vector3(-0.46, 1.24, -0.46)
 const REST_RIGHT_HAND_POS: Vector3 = Vector3(0.52, 0.92, -0.05)
 const DRIBBLE_LEFT_HAND_POS: Vector3 = Vector3(-0.52, 0.96, -0.18)
 const DRIBBLE_BALL_OFFSET_XZ: Vector2 = Vector2(0.52, -0.42)
@@ -116,6 +128,10 @@ var _active_power_up: PowerUpData = null
 var _power_up_time_remaining: float = 0.0
 var _power_up_duration: float = 0.0
 var _speed_multiplier: float = 1.0
+var _pistol_ammo: int = 0
+var _pending_pistol_shot: bool = false
+var _spawn_transform: Transform3D
+var _is_dying: bool = false
 
 var _flash_steps_remaining: int = 0
 var _flash_step_timer: float = 0.0
@@ -127,13 +143,41 @@ var _after_image_timer: float = 0.0
 
 
 func _ready() -> void:
+	_spawn_transform = global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	floor_max_angle = deg_to_rad(62.0)
 	spring_arm.add_excluded_object(get_rid())
 	camera.fov = base_fov
 	_set_aura_active(false)
+	pistol_visual.visible = false
 	build_controller.build_state_changed.connect(_on_build_state_changed)
 	build_controller.builds_exhausted.connect(_on_builds_exhausted)
+
+
+func set_spawn_transform(target_transform: Transform3D) -> void:
+	_spawn_transform = target_transform
+
+
+func on_entered_kill_zone() -> void:
+	if _is_dying:
+		return
+	_is_dying = true
+
+	if _held_ball != null:
+		var ball: Basketball = _held_ball
+		_held_ball = null
+		ball.on_entered_kill_zone()
+
+	trajectory_arc.clear_trajectory()
+	_clear_power_up_effects()
+	power_up_ended.emit()
+
+	var manager: Node = get_tree().get_first_node_in_group("respawn_manager")
+	if manager != null and manager.has_method("schedule_respawn"):
+		var path: String = scene_file_path if not scene_file_path.is_empty() else SCENE_PATH
+		manager.schedule_respawn(path, _spawn_transform, respawn_delay, {}, true)
+
+	queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,6 +228,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if build_controller.is_build_mode_active:
 			build_controller.try_confirm_build()
 			return
+		if _pistol_ammo > 0 and not _is_movement_locked():
+			_pending_pistol_shot = true
+			return
 		if _ball_state == BallState.HOLDING and _held_ball != null:
 			_enter_charging_state()
 		return
@@ -205,6 +252,9 @@ func _physics_process(delta: float) -> void:
 	_handle_jump()
 	_handle_movement(delta)
 	move_and_slide()
+	if _pending_pistol_shot:
+		_pending_pistol_shot = false
+		_fire_pistol()
 	_update_ball_and_hands(delta)
 	_update_build_preview()
 	_update_camera_effects(delta)
@@ -225,6 +275,10 @@ func apply_power_up(power_up: PowerUpData) -> void:
 			_set_aura_active(true, power_up.aura_color)
 		PowerUpData.PowerUpType.QUICK_BUILD:
 			build_controller.unlock(power_up.max_builds, power_up.structure_lifetime)
+		PowerUpData.PowerUpType.PISTOL:
+			_pistol_ammo = maxi(power_up.ammo_count, 1)
+			pistol_visual.visible = true
+			weapon_state_changed.emit(true, _pistol_ammo)
 
 	power_up_started.emit(power_up.display_name, _power_up_duration)
 
@@ -377,7 +431,13 @@ func _handle_movement(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, target_velocity.x, clampf(accel * delta, 0.0, 1.0))
 	velocity.z = lerpf(velocity.z, target_velocity.z, clampf(accel * delta, 0.0, 1.0))
 
-	if move_direction.length_squared() > 0.001:
+	if _pistol_ammo > 0:
+		visual_root.rotation.y = lerp_angle(
+			visual_root.rotation.y,
+			camera_pivot.rotation.y,
+			clampf(rotation_speed * delta, 0.0, 1.0)
+		)
+	elif move_direction.length_squared() > 0.001:
 		var target_yaw: float = atan2(-move_direction.x, -move_direction.z)
 		visual_root.rotation.y = lerp_angle(
 			visual_root.rotation.y,
@@ -387,7 +447,7 @@ func _handle_movement(delta: float) -> void:
 
 
 func _update_ball_and_hands(delta: float) -> void:
-	var target_left_hand: Vector3 = REST_LEFT_HAND_POS
+	var target_left_hand: Vector3 = PISTOL_LEFT_HAND_POS if _pistol_ammo > 0 else REST_LEFT_HAND_POS
 	var target_right_hand: Vector3 = REST_RIGHT_HAND_POS
 
 	match _ball_state:
@@ -397,7 +457,7 @@ func _update_ball_and_hands(delta: float) -> void:
 		BallState.DRIBBLING:
 			if _held_ball != null:
 				var hand_target_y: float = _simulate_dynamic_dribble(delta)
-				target_left_hand = DRIBBLE_LEFT_HAND_POS
+				target_left_hand = PISTOL_LEFT_HAND_POS if _pistol_ammo > 0 else DRIBBLE_LEFT_HAND_POS
 				target_right_hand = Vector3(
 					DRIBBLE_BALL_OFFSET_XZ.x,
 					hand_target_y,
@@ -677,8 +737,113 @@ func _clear_power_up_effects() -> void:
 	_power_up_time_remaining = 0.0
 	_power_up_duration = 0.0
 	_speed_multiplier = 1.0
+	_pistol_ammo = 0
+	_pending_pistol_shot = false
+	pistol_visual.visible = false
+	weapon_state_changed.emit(false, 0)
 	_set_aura_active(false)
 	build_controller.lock()
+
+
+func _fire_pistol() -> void:
+	if _pistol_ammo <= 0:
+		return
+
+	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var ray_origin: Vector3 = camera.global_position
+	var ray_dir: Vector3 = (-camera.global_transform.basis.z).normalized()
+	var ray_end: Vector3 = ray_origin + ray_dir * gun_range
+
+	var exclude_rids: Array[RID] = [get_rid()]
+	if _held_ball != null:
+		exclude_rids.append(_held_ball.get_rid())
+
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		ray_origin,
+		ray_end,
+		1,
+		exclude_rids
+	)
+	var hit: Dictionary = space_state.intersect_ray(query)
+
+	var impact_point: Vector3 = ray_end
+	var max_hit_dist: float = gun_range
+	var hit_target: Node = null
+
+	if not hit.is_empty():
+		impact_point = hit["position"]
+		max_hit_dist = ray_origin.distance_to(impact_point)
+		hit_target = hit["collider"]
+
+	if hit_target == null or not hit_target.has_method("on_shot"):
+		var assisted: Dictionary = _find_assisted_shot_target(ray_origin, ray_dir, max_hit_dist)
+		if not assisted.is_empty():
+			hit_target = assisted["target"]
+			impact_point = assisted["point"]
+
+	var parent_scene: Node = get_tree().current_scene
+	if parent_scene != null:
+		var tracer: ShotTracer = ShotTracer.new()
+		parent_scene.add_child(tracer)
+		tracer.setup(pistol_muzzle.global_position, impact_point)
+
+	if hit_target != null and hit_target.has_method("on_shot"):
+		if hit_target is Basketball:
+			(hit_target as Basketball).on_shot(ray_dir, gun_ball_launch_speed, self)
+		else:
+			hit_target.on_shot(impact_point, ray_dir)
+
+	_pistol_ammo -= 1
+	if _pistol_ammo <= 0:
+		_clear_power_up_effects()
+		power_up_ended.emit()
+	else:
+		weapon_state_changed.emit(true, _pistol_ammo)
+
+
+func _find_assisted_shot_target(ray_origin: Vector3, ray_dir: Vector3, max_dist: float) -> Dictionary:
+	var best_dist: float = max_dist
+	var best_target: Node = null
+	var best_point: Vector3 = Vector3.ZERO
+
+	var candidates: Array[Node] = []
+	candidates.append_array(get_tree().get_nodes_in_group("npc"))
+	candidates.append_array(get_tree().get_nodes_in_group("basketball"))
+
+	for candidate: Node in candidates:
+		if not (candidate is Node3D) or not is_instance_valid(candidate):
+			continue
+		if candidate == _held_ball:
+			continue
+		if candidate is Basketball and (candidate as Basketball).is_held:
+			continue
+
+		var target_center: Vector3
+		var target_radius: float
+		if candidate is Basketball:
+			target_center = (candidate as Node3D).global_position
+			target_radius = (candidate as Basketball).ball_radius + gun_target_assist_radius
+		else:
+			target_center = (candidate as Node3D).global_position + Vector3(0.0, 0.95, 0.0)
+			target_radius = 0.5 + gun_target_assist_radius
+
+		var to_target: Vector3 = target_center - ray_origin
+		var proj: float = to_target.dot(ray_dir)
+		if proj <= 0.2 or proj >= best_dist:
+			continue
+
+		var closest_point: Vector3 = ray_origin + ray_dir * proj
+		if closest_point.distance_to(target_center) <= target_radius:
+			best_dist = proj
+			best_target = candidate
+			best_point = target_center
+
+	if best_target == null:
+		return {}
+	return {
+		"target": best_target,
+		"point": best_point,
+	}
 
 
 func _update_build_preview() -> void:
@@ -731,7 +896,8 @@ func _update_camera_effects(delta: float) -> void:
 		target_fov = sprint_fov
 	camera.fov = lerpf(camera.fov, target_fov, clampf(fov_lerp_speed * delta, 0.0, 1.0))
 
-	var target_offset_x: float = aim_camera_offset_x if _is_movement_locked() else 0.0
+	var should_offset_camera: bool = _is_movement_locked() or _pistol_ammo > 0
+	var target_offset_x: float = aim_camera_offset_x if should_offset_camera else 0.0
 	spring_arm.position.x = lerpf(
 		spring_arm.position.x,
 		target_offset_x,

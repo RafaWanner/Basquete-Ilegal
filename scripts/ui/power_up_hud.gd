@@ -6,6 +6,9 @@ extends CanvasLayer
 
 @onready var power_up_name_label: Label = $PowerUpNameLabel
 @onready var duration_bar: ProgressBar = $DurationBar
+@onready var crosshair: Control = $Crosshair
+@onready var weapon_panel: PanelContainer = $WeaponPanel
+@onready var weapon_label: Label = $WeaponPanel/MarginContainer/WeaponLabel
 @onready var build_panel: PanelContainer = $BuildPanel
 @onready var build_mode_label: Label = $BuildPanel/MarginContainer/VBoxContainer/HeaderRow/BuildModeLabel
 @onready var remaining_builds_label: Label = $BuildPanel/MarginContainer/VBoxContainer/HeaderRow/RemainingBuildsLabel
@@ -17,16 +20,14 @@ var _banner_timer: float = 0.0
 var _banner_active: bool = false
 var _selected_slot_style: StyleBoxFlat
 var _unselected_slot_style: StyleBoxFlat
+var _connected_player: Node = null
 
 
 func _ready() -> void:
 	_create_slot_styles()
-	power_up_name_label.visible = false
-	power_up_name_label.modulate.a = 0.0
-	duration_bar.visible = false
-	duration_bar.value = 0.0
-	build_panel.visible = false
-	call_deferred("_connect_to_player")
+	_reset_hud()
+	get_tree().node_added.connect(_on_tree_node_added)
+	call_deferred("_connect_to_existing_player")
 
 
 func _process(delta: float) -> void:
@@ -43,6 +44,18 @@ func _process(delta: float) -> void:
 		_banner_active = false
 		power_up_name_label.visible = false
 		power_up_name_label.modulate.a = 0.0
+
+
+func _reset_hud() -> void:
+	_banner_active = false
+	_banner_timer = 0.0
+	power_up_name_label.visible = false
+	power_up_name_label.modulate.a = 0.0
+	duration_bar.visible = false
+	duration_bar.value = 0.0
+	build_panel.visible = false
+	weapon_panel.visible = false
+	crosshair.visible = false
 
 
 func _create_slot_styles() -> void:
@@ -79,10 +92,23 @@ func _create_slot_styles() -> void:
 	_unselected_slot_style.content_margin_bottom = 6.0
 
 
-func _connect_to_player() -> void:
+func _connect_to_existing_player() -> void:
 	var player_node: Node = get_tree().get_first_node_in_group("player")
-	if player_node == null:
+	if player_node != null:
+		_bind_player(player_node)
+
+
+func _on_tree_node_added(node: Node) -> void:
+	if node.is_in_group("player"):
+		call_deferred("_bind_player", node)
+
+
+func _bind_player(player_node: Node) -> void:
+	if player_node == null or not is_instance_valid(player_node) or player_node == _connected_player:
 		return
+
+	_connected_player = player_node
+	_reset_hud()
 
 	if player_node.has_signal("power_up_started"):
 		player_node.power_up_started.connect(_on_power_up_started)
@@ -92,6 +118,8 @@ func _connect_to_player() -> void:
 		player_node.power_up_ended.connect(_on_power_up_ended)
 	if player_node.has_signal("build_state_changed"):
 		player_node.build_state_changed.connect(_on_build_state_changed)
+	if player_node.has_signal("weapon_state_changed"):
+		player_node.weapon_state_changed.connect(_on_weapon_state_changed)
 
 
 func _on_power_up_started(power_up_name: String, duration: float) -> void:
@@ -116,6 +144,15 @@ func _on_power_up_ended() -> void:
 	duration_bar.value = 0.0
 	duration_bar.visible = false
 	build_panel.visible = false
+	weapon_panel.visible = false
+	crosshair.visible = false
+
+
+func _on_weapon_state_changed(has_weapon: bool, ammo_remaining: int) -> void:
+	weapon_panel.visible = has_weapon
+	crosshair.visible = has_weapon
+	if has_weapon:
+		weapon_label.text = "PISTOL  |  AMMO: %d  |  [LMB] SHOOT" % ammo_remaining
 
 
 func _on_build_state_changed(

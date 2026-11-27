@@ -1,10 +1,13 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ball/basketball.tscn" id="2_basketball_scene"]
 [ext_resource type="PackedScene" path="res://scenes/powerups/power_up_box.tscn" id="3_power_up_box_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/power_up_hud.tscn" id="4_power_up_hud_scene"]
 [ext_resource type="PackedScene" path="res://scenes/court/basketball_court.tscn" id="5_basketball_court_scene"]
+[ext_resource type="PackedScene" path="res://scenes/npc/patrol_npc.tscn" id="6_patrol_npc_scene"]
+[ext_resource type="Script" path="res://scripts/world/kill_zone.gd" id="7_kill_zone_script"]
+[ext_resource type="Script" path="res://scripts/world/respawn_manager.gd" id="8_respawn_manager_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.32, 0.56, 0.85, 1)
@@ -40,6 +43,9 @@ roughness = 0.7
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
 albedo_color = Color(0.55, 0.57, 0.6, 1)
 roughness = 0.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kill_zone"]
+size = Vector3(180, 4, 140)
 
 [node name="TestArena" type="Node3D"]
 
@@ -133,6 +139,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 
 [node name="PowerUpBoxHigh" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -12)
+
+[node name="PowerUpBoxCourt" parent="PowerUps" instance=ExtResource("3_power_up_box_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 0)
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="PatrolNPCArena" parent="NPCs" instance=ExtResource("6_patrol_npc_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
+patrol_half_distance = 4.5
+
+[node name="PatrolNPCCourt" parent="NPCs" instance=ExtResource("6_patrol_npc_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.05, -7)
+patrol_half_distance = 7.5
+
+[node name="RespawnManager" type="Node" parent="."]
+script = ExtResource("8_respawn_manager_script")
+fallback_camera_path = NodePath("../OverviewCamera")
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 22, 16, 28)
+
+[node name="KillZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -10, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("7_kill_zone_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillZone"]
+shape = SubResource("BoxShape3D_kill_zone")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

@@ -4,9 +4,11 @@ extends Node3D
 const DEFAULT_POWER_UP_POOL: Array[PowerUpData] = [
 	preload("res://resources/powerups/speed_boost.tres"),
 	preload("res://resources/powerups/quick_build.tres"),
+	preload("res://resources/powerups/pistol.tres"),
 ]
 
 @export var power_up_pool: Array[PowerUpData] = []
+@export var respawn_delay: float = 6.0
 @export var base_hover_height: float = 1.05
 @export var bob_amplitude: float = 0.24
 @export var bob_speed: float = 2.4
@@ -20,6 +22,8 @@ const DEFAULT_POWER_UP_POOL: Array[PowerUpData] = [
 
 var _elapsed_time: float = 0.0
 var _collected: bool = false
+var _respawn_timer: float = 0.0
+var _pop_in_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -29,7 +33,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _collected:
+		_respawn_timer -= delta
+		if _respawn_timer <= 0.0:
+			_respawn_box()
 		return
+
+	if _pop_in_timer > 0.0:
+		_pop_in_timer = maxf(_pop_in_timer - delta, 0.0)
+		var progress: float = 1.0 - (_pop_in_timer / 0.25)
+		box_pivot.scale = Vector3.ONE * clampf(progress, 0.05, 1.0)
+	else:
+		box_pivot.scale = Vector3.ONE
+
 	_update_animation(delta)
 
 
@@ -52,9 +67,22 @@ func _on_pickup_area_body_entered(body: Node3D) -> void:
 		return
 
 	_collected = true
+	_respawn_timer = respawn_delay
+	box_pivot.visible = false
+	ground_ring.visible = false
+	pickup_area.set_deferred("monitoring", false)
+
 	var selected_power_up: PowerUpData = _pick_random_power_up()
 	body.apply_power_up(selected_power_up)
-	queue_free()
+
+
+func _respawn_box() -> void:
+	_collected = false
+	_pop_in_timer = 0.25
+	box_pivot.scale = Vector3.ONE * 0.05
+	box_pivot.visible = true
+	ground_ring.visible = true
+	pickup_area.monitoring = true
 
 
 func _pick_random_power_up() -> PowerUpData:

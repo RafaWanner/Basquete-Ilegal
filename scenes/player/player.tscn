@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player_script"]
 [ext_resource type="Script" path="res://scripts/player/trajectory_arc.gd" id="2_trajectory_arc_script"]
@@ -83,6 +83,19 @@ billboard_mode = 2
 material = SubResource("StandardMaterial3D_aura_particle")
 size = Vector2(0.12, 0.42)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pistol"]
+albedo_color = Color(0.16, 0.18, 0.22, 1)
+metallic = 0.72
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_pistol_barrel"]
+material = SubResource("StandardMaterial3D_pistol")
+size = Vector3(0.075, 0.095, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pistol_grip"]
+material = SubResource("StandardMaterial3D_pistol")
+size = Vector3(0.068, 0.17, 0.095)
+
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1_player_script")
 
@@ -103,6 +116,21 @@ mesh = SubResource("BoxMesh_visor")
 [node name="LeftHand" type="MeshInstance3D" parent="VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.92, -0.05)
 mesh = SubResource("SphereMesh_hand")
+
+[node name="PistolVisual" type="Node3D" parent="VisualRoot/LeftHand"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.14)
+
+[node name="Barrel" type="MeshInstance3D" parent="VisualRoot/LeftHand/PistolVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.08)
+mesh = SubResource("BoxMesh_pistol_barrel")
+
+[node name="Grip" type="MeshInstance3D" parent="VisualRoot/LeftHand/PistolVisual"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, -0.05, 0.04)
+mesh = SubResource("BoxMesh_pistol_grip")
+
+[node name="MuzzlePoint" type="Marker3D" parent="VisualRoot/LeftHand/PistolVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.28)
 
 [node name="RightHand" type="MeshInstance3D" parent="VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.92, -0.05)
