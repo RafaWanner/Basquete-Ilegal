@@ -1,0 +1,66 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ball/basketball.gd" id="1_basketball_script"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ball"]
+friction = 0.55
+bounce = 0.78
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_collision"]
+radius = 0.14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ball"]
+albedo_color = Color(0.88, 0.38, 0.08, 1)
+roughness = 0.65
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+material = SubResource("StandardMaterial3D_ball")
+radius = 0.14
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_seam"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="TorusMesh" id="TorusMesh_seam"]
+material = SubResource("StandardMaterial3D_seam")
+inner_radius = 0.136
+outer_radius = 0.143
+rings = 24
+ring_segments = 12
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
+radius = 0.55
+
+[node name="Basketball" type="RigidBody3D"]
+mass = 0.62
+physics_material_override = SubResource("PhysicsMaterial_ball")
+gravity_scale = 1.6
+continuous_cd = true
+linear_damp = 0.12
+angular_damp = 0.35
+script = ExtResource("1_basketball_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_collision")
+
+[node name="BallMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_ball")
+
+[node name="SeamHorizontal" type="MeshInstance3D" parent="BallMesh"]
+mesh = SubResource("TorusMesh_seam")
+
+[node name="SeamVerticalX" type="MeshInstance3D" parent="BallMesh"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_seam")
+
+[node name="SeamVerticalZ" type="MeshInstance3D" parent="BallMesh"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("TorusMesh_seam")
+
+[node name="PickupArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="PickupCollisionShape" type="CollisionShape3D" parent="PickupArea"]
+shape = SubResource("SphereShape3D_pickup")
